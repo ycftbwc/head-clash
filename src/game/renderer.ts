@@ -9,7 +9,6 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from './constants';
-import { getFootPosition } from './physics';
 import type {
   BallState,
   GameState,
@@ -269,15 +268,14 @@ export class GameRenderer {
     // 1. Full-bleed edge-to-edge stadium background (cover scaling, zero black bars!)
     this.drawBackgroundCover(ctx, bank, vw, vh);
 
-    // 2. Responsive framing so the pitch, goals, and players fill the center of the monitor (not squeezed at the bottom!)
+    // 2. Tighter framing so big goals, big players, and soaring balls dominate the monitor (no wasted top sky!)
     const isMenu = state.phase === 'menu';
-    const focusH = isMenu ? WORLD_HEIGHT : 590;
+    const focusH = isMenu ? WORLD_HEIGHT : 510;
     const scale = Math.min(vw / WORLD_WIDTH, vh / focusH);
     const offsetX = (vw - WORLD_WIDTH * scale) * 0.5;
-    // Anchor pitch cleanly around the lower-middle sweet spot instead of pinning right to the bottom bezel
     const offsetY = isMenu
       ? vh - WORLD_HEIGHT * scale
-      : vh - (GROUND_Y + 92) * scale;
+      : vh - (GROUND_Y + 62) * scale;
 
     ctx.save();
     ctx.translate(offsetX, offsetY);
@@ -302,22 +300,21 @@ export class GameRenderer {
       this.drawGoalSprite(ctx, bank, state, 'right', isReal);
       this.drawMenuShowcase(ctx, bank, p1Jersey, p2Jersey, state, isReal);
     } else {
-      // Shadows grounded on turf
+      // Proper Kafa Topu 2 3-layer goal depth order:
+      // 1. Back goal cage & net BEHIND players & ball (so entering the goal looks natural!)
+      this.drawGoalSprite(ctx, bank, state, 'left', isReal);
+      this.drawGoalSprite(ctx, bank, state, 'right', isReal);
+
+      // 2. Shadows + Players + Ball + Trail
       this.drawPlayerShadow(ctx, state.players[0]);
       this.drawPlayerShadow(ctx, state.players[1]);
       this.drawBallShadow(ctx, state.ball);
 
-      // Players (unified head + jersey collar + articulated leg/sock + boot rig)
-      this.drawPlayer(ctx, bank, state.players[0], p1Jersey, isReal);
-      this.drawPlayer(ctx, bank, state.players[1], p2Jersey, isReal);
+      this.drawPlayer(ctx, bank, state.players[0], p1Jersey);
+      this.drawPlayer(ctx, bank, state.players[1], p2Jersey);
 
-      // Ball + heat trail
       this.drawBallTrail(ctx, state.ball);
       this.drawBall(ctx, bank, state.ball);
-
-      // Authentic 3D-perspective goals drawn cleanly with subtle goal-ripple wobble
-      this.drawGoalSprite(ctx, bank, state, 'left', isReal);
-      this.drawGoalSprite(ctx, bank, state, 'right', isReal);
     }
 
     this.drawParticles(ctx);
@@ -417,8 +414,8 @@ export class GameRenderer {
     ctx.strokeStyle = isReal ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.84)';
     ctx.lineWidth = isReal ? 3.0 : 3.2;
 
-    const padXTop = 168;
-    const padXBot = 168;
+    const padXTop = LEFT_GOAL_LINE_X;
+    const padXBot = LEFT_GOAL_LINE_X;
     const lineTop = PITCH_TOP_Y + 14;
     const lineBot = PITCH_BOTTOM_Y - 12;
     const cx = WORLD_WIDTH / 2;
@@ -484,9 +481,9 @@ export class GameRenderer {
     ctx.fillStyle = 'rgba(6, 24, 12, 0.36)';
     ctx.beginPath();
     ctx.ellipse(
-      isLeft ? goalLineX - 82 : goalLineX + 82,
-      GROUND_Y + 14,
-      90,
+      isLeft ? goalLineX - 68 : goalLineX + 68,
+      GROUND_Y + 16,
+      82,
       11,
       0,
       0,
@@ -497,13 +494,13 @@ export class GameRenderer {
 
     if (img.complete && img.naturalWidth > 0) {
       ctx.save();
-      // Match sprite crossbar height tightly to GOAL_TOP_Y physics threshold
-      const targetH = GOAL_HEIGHT + 18;
+      // Match sprite tightly to tall edge-hugging GOAL_HEIGHT (exact kt2_clip.mp4 framing)
+      const targetH = GOAL_HEIGHT + 22;
       const aspect = img.naturalWidth / img.naturalHeight;
       const targetW = targetH * aspect;
 
-      const anchorX = isLeft ? goalLineX + 14 : goalLineX - 14;
-      const anchorY = GROUND_Y + 18;
+      const anchorX = isLeft ? goalLineX + 12 : goalLineX - 12;
+      const anchorY = GROUND_Y + 20;
 
       ctx.translate(anchorX, anchorY);
       if (!isLeft) ctx.scale(-1, 1);
@@ -576,6 +573,7 @@ export class GameRenderer {
     const bob0 = Math.sin(this.animTime * 3.1) * 4;
     const bob1 = Math.sin(this.animTime * 3.1 + 1.5) * 4;
 
+    // Slightly smaller showcase scale multiplier now that base PLAYER_RADIUS is 50
     this.drawPlayer(
       ctx,
       bank,
@@ -583,14 +581,13 @@ export class GameRenderer {
         ...state.players[0],
         x: leftX,
         y: podiumY - 94 + bob0,
-        radius: state.players[0].radius * 1.48,
+        radius: state.players[0].radius * 1.25,
         kickType: 'none',
         kickAngle: 0.12,
         squash: 0,
         vx: 0,
       },
-      p1Jersey,
-      isReal
+      p1Jersey
     );
     this.drawPlayer(
       ctx,
@@ -599,14 +596,13 @@ export class GameRenderer {
         ...state.players[1],
         x: rightX,
         y: podiumY - 94 + bob1,
-        radius: state.players[1].radius * 1.48,
+        radius: state.players[1].radius * 1.25,
         kickType: 'none',
         kickAngle: 0.12,
         squash: 0,
         vx: 0,
       },
-      p2Jersey,
-      isReal
+      p2Jersey
     );
 
     const ballY = 326 + Math.sin(this.animTime * 2.6) * 10;
@@ -642,112 +638,73 @@ export class GameRenderer {
     ctx: CanvasRenderingContext2D,
     bank: SpriteBank,
     p: PlayerState,
-    jersey: JerseyPreset,
-    isReal: boolean
+    jersey: JerseyPreset
   ): void {
     const dir = p.facing;
-    const scaleRatio = p.radius / 44;
-    const foot = getFootPosition(p);
-    const footX = p.x + (foot.x - p.x) * scaleRatio;
-    const footY = p.y + (foot.y - p.y) * scaleRatio;
+    const scaleRatio = p.radius / 54;
 
-    const hipX = p.x - dir * 2 * scaleRatio;
-    const hipY = p.y + 34 * scaleRatio;
+    // Video-verified KT2 visual kick behavior:
+    // Boot stays snugly attached directly beneath the collar AT ALL TIMES —
+    // kicks tilt/snap forward slightly from the collar pivot instead of detaching out in front!
+    const swingAmount = p.kickType === 'none' ? 0 : Math.min(1, p.kickAngle / 1.45);
+    const bootVisualX = p.x + dir * (4 + swingAmount * 14) * scaleRatio;
+    const bootVisualY = p.y + (50 - swingAmount * 6) * scaleRatio;
 
-    // 1. Kick motion smear arc when actively swinging
+    // 1. Crisp golden/cyan impact smear right in front of the boot toe when kicking
     if (p.kickType !== 'none') {
       ctx.save();
       ctx.strokeStyle =
-        p.kickType === 'high' ? 'rgba(251, 191, 36, 0.68)' : 'rgba(56, 189, 248, 0.68)';
+        p.kickType === 'high' ? 'rgba(251, 191, 36, 0.72)' : 'rgba(56, 189, 248, 0.72)';
       ctx.lineWidth = 10 * scaleRatio;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      const startA = dir === 1 ? 0.55 : Math.PI - 0.55;
-      const endA = dir === 1 ? -p.kickAngle * 0.62 : Math.PI + p.kickAngle * 0.62;
-      ctx.arc(hipX + dir * 10, hipY, 48 * scaleRatio, startA, endA, dir === 1);
+      const startA = dir === 1 ? 0.45 : Math.PI - 0.45;
+      const endA = dir === 1 ? -0.85 : Math.PI + 0.85;
+      ctx.arc(p.x + dir * 10 * scaleRatio, p.y + 42 * scaleRatio, 46 * scaleRatio, startA, endA, dir === 1);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 2. SEAMLESS TEXTURE-MERGED PLAYER RIG (matches Kafa Topu 2 zero-defect layering):
-    // Layer A: Boot + padded ankle sock overlapping softly UP into the neck cavity (no gap!)
-    const bootAnchorX = footX;
-    const bootAnchorY = footY - 4 * scaleRatio;
+    // 2. Oversized chunky boot anchored firmly under the native collar
     ctx.save();
-    ctx.translate(bootAnchorX, bootAnchorY);
-    const bootRot = dir === 1 ? -p.kickAngle * 0.72 : p.kickAngle * 0.72;
+    ctx.translate(bootVisualX, bootVisualY);
+    const bootRot = dir === 1 ? -swingAmount * 0.62 : swingAmount * 0.62;
     ctx.rotate(bootRot);
     if (dir === -1) ctx.scale(-1, 1);
 
-    // Subtle ankle socket connector right inside the top of the boot (hides any gap during high kicks!)
-    ctx.fillStyle = isReal ? '#1e293b' : '#0f172a';
-    ctx.beginPath();
-    ctx.ellipse(-6 * scaleRatio, -18 * scaleRatio, 18 * scaleRatio, 10 * scaleRatio, 0, 0, Math.PI * 2);
-    ctx.fill();
-
     const bootImg = bank.boot;
-    const bootW = 78 * scaleRatio;
-    const bootH = 50 * scaleRatio;
+    const bootW = 92 * scaleRatio;
+    const bootH = 60 * scaleRatio;
     if (bootImg.complete && bootImg.naturalWidth > 0) {
       if (p.kickType !== 'none') {
         ctx.shadowColor = p.kickType === 'high' ? '#fbbf24' : '#38bdf8';
         ctx.shadowBlur = 16;
       }
-      ctx.drawImage(bootImg, -bootW * 0.44, -bootH * 0.6, bootW, bootH);
+      ctx.drawImage(bootImg, -bootW * 0.45, -bootH * 0.56, bootW, bootH);
     } else {
       ctx.fillStyle = p.kickType !== 'none' ? '#fbbf24' : '#1e293b';
       ctx.beginPath();
-      ctx.roundRect(-26, -16, 52, 30, 8);
+      ctx.roundRect(-28, -16, 56, 32, 8);
       ctx.fill();
     }
     ctx.restore();
 
-    // Layer B: Rounded soft chin-to-boot ambient contact shadow
+    // 3. Unclipped head + native painted jersey collar sitting slightly lower OVER the top of the boot
+    // (Exact KT2 texture layering — zero gap standing, running, jumping, OR kicking!)
     ctx.save();
-    const sx = 1 + p.squash * 0.28;
-    const sy = 1 - p.squash * 0.28;
-    const lean = (p.vx / 640) * 0.09 + (p.kickType !== 'none' ? -dir * 0.08 : 0);
-    ctx.translate(p.x, p.y);
+    const sx = 1 + p.squash * 0.24;
+    const sy = 1 - p.squash * 0.24;
+    const lean = (p.vx / 545) * 0.08 + (p.kickType !== 'none' ? -dir * 0.06 : 0);
+    ctx.translate(p.x, p.y + 4 * scaleRatio);
     ctx.rotate(lean);
     ctx.scale(sx, sy);
 
-    ctx.fillStyle = isReal ? 'rgba(0, 0, 0, 0.36)' : 'rgba(15, 23, 42, 0.34)';
-    ctx.beginPath();
-    ctx.ellipse(0, p.radius * 0.84, 28 * scaleRatio, 10 * scaleRatio, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Layer C: Head sprite clipped cleanly along a smooth rounded chin/collar silhouette
-    // so there are ZERO sharp crop edges or floating skin flaps in Cartoon OR Hyper Real mode!
     const headImg = p.id === 0 ? bank.p1 : bank.p2;
     if (headImg.complete && headImg.naturalWidth > 0) {
       const aspect = headImg.naturalWidth / headImg.naturalHeight;
-      const drawH = p.radius * 2.46;
+      const drawH = p.radius * 2.52;
       const drawW = drawH * aspect;
-
-      ctx.save();
-      ctx.beginPath();
-      // Wide upper box (never clips spiky hair/ears) tapering smoothly into a rounded collar bottom
-      ctx.moveTo(-drawW * 0.65, -drawH * 0.72);
-      ctx.lineTo(drawW * 0.65, -drawH * 0.72);
-      ctx.lineTo(drawW * 0.65, p.radius * 0.38);
-      ctx.quadraticCurveTo(drawW * 0.42, p.radius * 0.94, 0, p.radius * 0.92);
-      ctx.quadraticCurveTo(-drawW * 0.42, p.radius * 0.94, -drawW * 0.65, p.radius * 0.38);
-      ctx.closePath();
-      ctx.clip();
-
       ctx.drawImage(headImg, -drawW * 0.5, -drawH * 0.56, drawW, drawH);
-      ctx.restore();
-
-      // Clean subtle outline/rim seam right along the rounded base (locks head & boot visually into one piece!)
-      if (!isReal) {
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3 * scaleRatio;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-26 * scaleRatio, p.radius * 0.68);
-        ctx.quadraticCurveTo(0, p.radius * 0.96, 26 * scaleRatio, p.radius * 0.68);
-        ctx.stroke();
-      }
     } else {
       ctx.fillStyle = jersey.primary;
       ctx.strokeStyle = '#0f172a';

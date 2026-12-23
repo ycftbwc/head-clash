@@ -62,19 +62,18 @@ function clampBallSpeed(ball: BallState): void {
 }
 
 export function getPlayerGroundY(): number {
-  // Giant head sits directly on top of chunky boot sole on GROUND_Y (exact KT2 silhouette)
-  return GROUND_Y - PLAYER_RADIUS - 16;
+  // Boot studs rest pixel-perfectly on GROUND_Y (exact match to renderer bootVisualY)
+  return GROUND_Y - PLAYER_RADIUS - 22;
 }
 
 export function getFootPosition(player: PlayerState): Vec2 {
   const pivotX = player.x + player.facing * FOOT_PIVOT_X;
   const pivotY = player.y + FOOT_OFFSET_Y;
-  // Tighter swing arc keeps the boot firmly attached right beneath the head even on high kicks
-  const reachX = Math.sin(player.kickAngle - 0.12) * (FOOT_LENGTH * 0.72);
-  const reachY = Math.cos(player.kickAngle - 0.12) * 12;
+  // Tight 1:1 match to the visible KT2 boot rotating beneath the collar
+  const swing = player.kickType === 'none' ? 0 : Math.min(1, player.kickAngle / 1.45);
   return {
-    x: pivotX + player.facing * reachX,
-    y: pivotY + reachY,
+    x: pivotX + player.facing * (swing * FOOT_LENGTH),
+    y: pivotY + (1 - swing * 0.45) * 6,
   };
 }
 
@@ -653,11 +652,11 @@ function updateBall(state: GameState, dt: number): void {
 
 function checkGoal(state: GameState): void {
   const ball = state.ball;
-  // Whole ball must cross the goal line below the crossbar
-  if (ball.y > GOAL_TOP_Y + POST_RADIUS * 0.4) {
-    if (ball.x + ball.radius * 0.65 < LEFT_GOAL_LINE_X) {
+  // Ball center crosses goal line cleanly below the crossbar lip
+  if (ball.y > GOAL_TOP_Y + POST_RADIUS * 0.25) {
+    if (ball.x + ball.radius * 0.35 < LEFT_GOAL_LINE_X) {
       triggerGoal(state, 1);
-    } else if (ball.x - ball.radius * 0.65 > RIGHT_GOAL_LINE_X) {
+    } else if (ball.x - ball.radius * 0.35 > RIGHT_GOAL_LINE_X) {
       triggerGoal(state, 0);
     }
   }

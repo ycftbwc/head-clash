@@ -4,21 +4,22 @@ import type { JerseyPreset, PlayerInput } from './types';
 export const WORLD_WIDTH = 1280;
 export const WORLD_HEIGHT = 720;
 
-// Pitch / arena boundaries — matched to real Kafa Topu 2 (Head Ball 2) 3/4-perspective pitch
-export const GROUND_Y = 624; // mid-pitch line where players, boots, and ball physically stand
-export const PITCH_TOP_Y = 562; // back chalk edge of the perspective grass carpet
-export const PITCH_BOTTOM_Y = 684; // front chalk edge of the perspective grass carpet
-export const CEILING_Y = 36;
-export const LEFT_WALL_X = 62;
-export const RIGHT_WALL_X = WORLD_WIDTH - 62;
+// Pitch / arena boundaries — matched directly to real Kafa Topu 2 video (kt2_clip.mp4)
+// Goals sit right at the left/right screen edges with dramatic height!
+export const GROUND_Y = 636; // mid-pitch line where players, boots, and ball physically stand
+export const PITCH_TOP_Y = 566; // back chalk edge of the perspective grass carpet
+export const PITCH_BOTTOM_Y = 698; // front chalk edge of the perspective grass carpet
+export const CEILING_Y = 32;
+export const LEFT_WALL_X = 6;
+export const RIGHT_WALL_X = WORLD_WIDTH - 6;
 
-// Goal geometry — aligned cleanly to the pitch touchlines & 3D goal sprites
-export const GOAL_DEPTH = 106;
-export const GOAL_HEIGHT = 236;
-export const GOAL_TOP_Y = GROUND_Y - GOAL_HEIGHT; // 388
-export const GOAL_ROOF_SLANT_Y = GOAL_TOP_Y - 22;
-export const LEFT_GOAL_LINE_X = LEFT_WALL_X + GOAL_DEPTH; // 168
-export const RIGHT_GOAL_LINE_X = RIGHT_WALL_X - GOAL_DEPTH; // 1112
+// Goal geometry — tall, edge-hugging KT2 goals (~2.5x ball-to-head ratio, reaching high up the screen)
+export const GOAL_DEPTH = 114;
+export const GOAL_HEIGHT = 302;
+export const GOAL_TOP_Y = GROUND_Y - GOAL_HEIGHT; // 334
+export const GOAL_ROOF_SLANT_Y = GOAL_TOP_Y - 24;
+export const LEFT_GOAL_LINE_X = LEFT_WALL_X + GOAL_DEPTH; // 120
+export const RIGHT_GOAL_LINE_X = RIGHT_WALL_X - GOAL_DEPTH; // 1160
 export const POST_RADIUS = 10;
 
 // Fixed timestep simulation
@@ -28,41 +29,41 @@ export const MATCH_DURATION = 90; // seconds
 export const KICKOFF_DURATION = 1.5;
 export const GOAL_CELEBRATION_DURATION = 1.75;
 
-// Player physics — max-upgraded high-stat Kafa Topu 2 feel (blistering, snappy, athletic)
-export const PLAYER_RADIUS = 44;
-export const PLAYER_GRAVITY = 2650; // explosive snappy jump arc, zero sluggish float
-export const PLAYER_MAX_SPEED = 640; // fast pro-tier sprint speed
-export const PLAYER_ACCEL_GROUND = 10200; // instant direction reversal
-export const PLAYER_ACCEL_AIR = 5800; // sharp mid-air control
-export const PLAYER_FRICTION_GROUND = 8400; // stops on a dime
-export const PLAYER_JUMP_SPEED = 960; // high explosive leap
+// Player physics — classic beloved KT2 feel with slight walking speed increase
+export const PLAYER_RADIUS = 54;
+export const PLAYER_GRAVITY = 2250;
+export const PLAYER_MAX_SPEED = 545; // slight walk speed increase over 490
+export const PLAYER_ACCEL_GROUND = 6900;
+export const PLAYER_ACCEL_AIR = 4000;
+export const PLAYER_FRICTION_GROUND = 5800;
+export const PLAYER_JUMP_SPEED = 895;
 export const PLAYER_COYOTE_TIME = 0.09;
 export const PLAYER_JUMP_BUFFER = 0.11;
-export const PLAYER_SPAWN_OFFSET = 325;
+export const PLAYER_SPAWN_OFFSET = 330;
 
-// Foot / boot hitbox geometry — snug right underneath the head (true KT2 silhouette)
-export const FOOT_OFFSET_Y = 34;
-export const FOOT_PIVOT_X = 4;
-export const FOOT_LENGTH = 50;
-export const FOOT_RADIUS = 23;
+// Foot / boot hitbox geometry — matched 1:1 to visible boot position under the collar
+export const FOOT_OFFSET_Y = 42;
+export const FOOT_PIVOT_X = 10;
+export const FOOT_LENGTH = 32;
+export const FOOT_RADIUS = 26;
 
-// Kick tuning — electric rapid-fire Low Kick (ground rocket) vs High Kick (rainbow lob)
-export const KICK_ACTIVE_DURATION = 0.15;
-export const KICK_COOLDOWN_DURATION = 0.08;
-export const LOW_KICK_SPEED = 1210;
-export const LOW_KICK_ANGLE = -0.13; // blazing ankle-height skim (~7.5° up)
-export const HIGH_KICK_SPEED = 1040;
-export const HIGH_KICK_ANGLE = -1.04; // fast dramatic rainbow lob over opponent
-export const HEAD_BOUNCE_RESTITUTION = 0.96;
-export const HEAD_HIT_EXTRA_IMPULSE = 215;
+// Kick tuning — crisp classic Low Kick (ground skim) vs High Kick (rainbow lob)
+export const KICK_ACTIVE_DURATION = 0.18;
+export const KICK_COOLDOWN_DURATION = 0.11;
+export const LOW_KICK_SPEED = 1080;
+export const LOW_KICK_ANGLE = -0.14;
+export const HIGH_KICK_SPEED = 940;
+export const HIGH_KICK_ANGLE = -1.06;
+export const HEAD_BOUNCE_RESTITUTION = 0.94;
+export const HEAD_HIT_EXTRA_IMPULSE = 175;
 
-// Ball physics — lively high-tempo pro match pace
-export const BALL_RADIUS = 25;
-export const BALL_GRAVITY = 1080;
-export const BALL_AIR_DRAG = 0.05;
+// Ball physics — classic KT2 proportions (~42% of head diameter, slightly floaty)
+export const BALL_RADIUS = 24;
+export const BALL_GRAVITY = 990;
+export const BALL_AIR_DRAG = 0.055;
 export const BALL_SPIN_DRAG = 0.42;
 export const BALL_MAGNUS = 0.00028; // mild predictable curve
-export const BALL_MAX_SPEED = 1520;
+export const BALL_MAX_SPEED = 1320;
 export const BALL_MAX_SPIN = 14;
 export const BALL_RESTITUTION_GROUND = 0.84;
 export const BALL_RESTITUTION_WALL = 0.88;
