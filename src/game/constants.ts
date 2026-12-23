@@ -28,14 +28,14 @@ export const MATCH_DURATION = 90; // seconds
 export const KICKOFF_DURATION = 1.5;
 export const GOAL_CELEBRATION_DURATION = 1.75;
 
-// Player physics — authentic KT2 bobblehead-on-boot ratio, brisk movement, punchy jump
+// Player physics — max-upgraded high-stat Kafa Topu 2 feel (blistering, snappy, athletic)
 export const PLAYER_RADIUS = 44;
-export const PLAYER_GRAVITY = 2250;
-export const PLAYER_MAX_SPEED = 490;
-export const PLAYER_ACCEL_GROUND = 6600;
-export const PLAYER_ACCEL_AIR = 3900;
-export const PLAYER_FRICTION_GROUND = 5600;
-export const PLAYER_JUMP_SPEED = 875;
+export const PLAYER_GRAVITY = 2650; // explosive snappy jump arc, zero sluggish float
+export const PLAYER_MAX_SPEED = 640; // fast pro-tier sprint speed
+export const PLAYER_ACCEL_GROUND = 10200; // instant direction reversal
+export const PLAYER_ACCEL_AIR = 5800; // sharp mid-air control
+export const PLAYER_FRICTION_GROUND = 8400; // stops on a dime
+export const PLAYER_JUMP_SPEED = 960; // high explosive leap
 export const PLAYER_COYOTE_TIME = 0.09;
 export const PLAYER_JUMP_BUFFER = 0.11;
 export const PLAYER_SPAWN_OFFSET = 325;
@@ -44,25 +44,25 @@ export const PLAYER_SPAWN_OFFSET = 325;
 export const FOOT_OFFSET_Y = 34;
 export const FOOT_PIVOT_X = 4;
 export const FOOT_LENGTH = 50;
-export const FOOT_RADIUS = 22;
+export const FOOT_RADIUS = 23;
 
-// Kick tuning — sharp contrast between Low Kick (ground skim) and High Kick (rainbow lob)
-export const KICK_ACTIVE_DURATION = 0.18;
-export const KICK_COOLDOWN_DURATION = 0.11;
-export const LOW_KICK_SPEED = 1060;
+// Kick tuning — electric rapid-fire Low Kick (ground rocket) vs High Kick (rainbow lob)
+export const KICK_ACTIVE_DURATION = 0.15;
+export const KICK_COOLDOWN_DURATION = 0.08;
+export const LOW_KICK_SPEED = 1210;
 export const LOW_KICK_ANGLE = -0.13; // blazing ankle-height skim (~7.5° up)
-export const HIGH_KICK_SPEED = 920;
-export const HIGH_KICK_ANGLE = -1.06; // dramatic rainbow lob over opponent (~61° up)
-export const HEAD_BOUNCE_RESTITUTION = 0.94;
-export const HEAD_HIT_EXTRA_IMPULSE = 175;
+export const HIGH_KICK_SPEED = 1040;
+export const HIGH_KICK_ANGLE = -1.04; // fast dramatic rainbow lob over opponent
+export const HEAD_BOUNCE_RESTITUTION = 0.96;
+export const HEAD_HIT_EXTRA_IMPULSE = 215;
 
-// Ball physics — ~57% of head diameter, slightly floaty "balloon-arcade" feel like KT2
+// Ball physics — lively high-tempo pro match pace
 export const BALL_RADIUS = 25;
-export const BALL_GRAVITY = 990;
-export const BALL_AIR_DRAG = 0.055;
+export const BALL_GRAVITY = 1080;
+export const BALL_AIR_DRAG = 0.05;
 export const BALL_SPIN_DRAG = 0.42;
-export const BALL_MAGNUS = 0.00028; // mild predictable curve (not wild)
-export const BALL_MAX_SPEED = 1320;
+export const BALL_MAGNUS = 0.00028; // mild predictable curve
+export const BALL_MAX_SPEED = 1520;
 export const BALL_MAX_SPIN = 14;
 export const BALL_RESTITUTION_GROUND = 0.84;
 export const BALL_RESTITUTION_WALL = 0.88;

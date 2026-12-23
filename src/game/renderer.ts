@@ -269,10 +269,15 @@ export class GameRenderer {
     // 1. Full-bleed edge-to-edge stadium background (cover scaling, zero black bars!)
     this.drawBackgroundCover(ctx, bank, vw, vh);
 
-    // 2. Responsive logical world transform anchored cleanly to the pitch floor
-    const scale = Math.min(vw / WORLD_WIDTH, vh / WORLD_HEIGHT);
+    // 2. Responsive framing so the pitch, goals, and players fill the center of the monitor (not squeezed at the bottom!)
+    const isMenu = state.phase === 'menu';
+    const focusH = isMenu ? WORLD_HEIGHT : 590;
+    const scale = Math.min(vw / WORLD_WIDTH, vh / focusH);
     const offsetX = (vw - WORLD_WIDTH * scale) * 0.5;
-    const offsetY = vh - WORLD_HEIGHT * scale;
+    // Anchor pitch cleanly around the lower-middle sweet spot instead of pinning right to the bottom bezel
+    const offsetY = isMenu
+      ? vh - WORLD_HEIGHT * scale
+      : vh - (GROUND_Y + 92) * scale;
 
     ctx.save();
     ctx.translate(offsetX, offsetY);
@@ -646,8 +651,8 @@ export class GameRenderer {
     const footX = p.x + (foot.x - p.x) * scaleRatio;
     const footY = p.y + (foot.y - p.y) * scaleRatio;
 
-    const hipX = p.x - dir * 6 * scaleRatio;
-    const hipY = p.y + 30 * scaleRatio;
+    const hipX = p.x - dir * 2 * scaleRatio;
+    const hipY = p.y + 34 * scaleRatio;
 
     // 1. Kick motion smear arc when actively swinging
     if (p.kickType !== 'none') {
@@ -664,12 +669,21 @@ export class GameRenderer {
       ctx.restore();
     }
 
-    // 2. Oversized chunky boot firmly mounted onto the ankle/collar
+    // 2. SEAMLESS TEXTURE-MERGED PLAYER RIG (matches Kafa Topu 2 zero-defect layering):
+    // Layer A: Boot + padded ankle sock overlapping softly UP into the neck cavity (no gap!)
+    const bootAnchorX = footX;
+    const bootAnchorY = footY - 4 * scaleRatio;
     ctx.save();
-    ctx.translate(footX, footY);
+    ctx.translate(bootAnchorX, bootAnchorY);
     const bootRot = dir === 1 ? -p.kickAngle * 0.72 : p.kickAngle * 0.72;
     ctx.rotate(bootRot);
     if (dir === -1) ctx.scale(-1, 1);
+
+    // Subtle ankle socket connector right inside the top of the boot (hides any gap during high kicks!)
+    ctx.fillStyle = isReal ? '#1e293b' : '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(-6 * scaleRatio, -18 * scaleRatio, 18 * scaleRatio, 10 * scaleRatio, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     const bootImg = bank.boot;
     const bootW = 78 * scaleRatio;
@@ -679,7 +693,7 @@ export class GameRenderer {
         ctx.shadowColor = p.kickType === 'high' ? '#fbbf24' : '#38bdf8';
         ctx.shadowBlur = 16;
       }
-      ctx.drawImage(bootImg, -bootW * 0.44, -bootH * 0.62, bootW, bootH);
+      ctx.drawImage(bootImg, -bootW * 0.44, -bootH * 0.6, bootW, bootH);
     } else {
       ctx.fillStyle = p.kickType !== 'none' ? '#fbbf24' : '#1e293b';
       ctx.beginPath();
@@ -688,23 +702,52 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // 3. Head sprite + ICONIC KAFA TOPU 2 POPPED JERSEY COLLAR / SHOULDERS
-    // Wrapping the collar directly OVER the neck/boot seam completely eliminates the disconnected look!
+    // Layer B: Rounded soft chin-to-boot ambient contact shadow
     ctx.save();
     const sx = 1 + p.squash * 0.28;
     const sy = 1 - p.squash * 0.28;
-    const lean = (p.vx / 490) * 0.08 + (p.kickType !== 'none' ? -dir * 0.08 : 0);
+    const lean = (p.vx / 640) * 0.09 + (p.kickType !== 'none' ? -dir * 0.08 : 0);
     ctx.translate(p.x, p.y);
     ctx.rotate(lean);
     ctx.scale(sx, sy);
 
-    // Draw the oversized head FIRST so the jersey collar wraps snugly right over its lower neck edge
+    ctx.fillStyle = isReal ? 'rgba(0, 0, 0, 0.36)' : 'rgba(15, 23, 42, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(0, p.radius * 0.84, 28 * scaleRatio, 10 * scaleRatio, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Layer C: Head sprite clipped cleanly along a smooth rounded chin/collar silhouette
+    // so there are ZERO sharp crop edges or floating skin flaps in Cartoon OR Hyper Real mode!
     const headImg = p.id === 0 ? bank.p1 : bank.p2;
     if (headImg.complete && headImg.naturalWidth > 0) {
       const aspect = headImg.naturalWidth / headImg.naturalHeight;
       const drawH = p.radius * 2.46;
       const drawW = drawH * aspect;
-      ctx.drawImage(headImg, -drawW * 0.5, -drawH * 0.58, drawW, drawH);
+
+      ctx.save();
+      ctx.beginPath();
+      // Wide upper box (never clips spiky hair/ears) tapering smoothly into a rounded collar bottom
+      ctx.moveTo(-drawW * 0.65, -drawH * 0.72);
+      ctx.lineTo(drawW * 0.65, -drawH * 0.72);
+      ctx.lineTo(drawW * 0.65, p.radius * 0.38);
+      ctx.quadraticCurveTo(drawW * 0.42, p.radius * 0.94, 0, p.radius * 0.92);
+      ctx.quadraticCurveTo(-drawW * 0.42, p.radius * 0.94, -drawW * 0.65, p.radius * 0.38);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.drawImage(headImg, -drawW * 0.5, -drawH * 0.56, drawW, drawH);
+      ctx.restore();
+
+      // Clean subtle outline/rim seam right along the rounded base (locks head & boot visually into one piece!)
+      if (!isReal) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3 * scaleRatio;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-26 * scaleRatio, p.radius * 0.68);
+        ctx.quadraticCurveTo(0, p.radius * 0.96, 26 * scaleRatio, p.radius * 0.68);
+        ctx.stroke();
+      }
     } else {
       ctx.fillStyle = jersey.primary;
       ctx.strokeStyle = '#0f172a';
@@ -713,49 +756,6 @@ export class GameRenderer {
       ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-    }
-
-    // Iconic rounded jersey collar / popped shoulders (Cartoon mode only; Hyper Real sprites already have stitched fabric collars!)
-    if (!isReal) {
-      const colY = p.radius * 0.76;
-      ctx.save();
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.8 * scaleRatio;
-
-      ctx.fillStyle = jersey.primary;
-      ctx.beginPath();
-      ctx.moveTo(-dir * 28 * scaleRatio, colY - 8 * scaleRatio);
-      ctx.quadraticCurveTo(
-        -dir * 34 * scaleRatio,
-        colY + 6 * scaleRatio,
-        -dir * 20 * scaleRatio,
-        colY + 14 * scaleRatio
-      );
-      ctx.lineTo(dir * 16 * scaleRatio, colY + 10 * scaleRatio);
-      ctx.quadraticCurveTo(
-        dir * 24 * scaleRatio,
-        colY + 1 * scaleRatio,
-        dir * 19 * scaleRatio,
-        colY - 6 * scaleRatio
-      );
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Subtle curved white collar piping
-      ctx.strokeStyle = jersey.secondary;
-      ctx.lineWidth = 3 * scaleRatio;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-dir * 23 * scaleRatio, colY - 4 * scaleRatio);
-      ctx.quadraticCurveTo(
-        0,
-        colY + 7 * scaleRatio,
-        dir * 17 * scaleRatio,
-        colY - 2 * scaleRatio
-      );
-      ctx.stroke();
-      ctx.restore();
     }
 
     ctx.restore();

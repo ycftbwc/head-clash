@@ -409,13 +409,14 @@ kbd {
 }
 
 .banner-title {
-  font-size: clamp(50px, 7.5vw, 96px);
+  font-size: clamp(54px, 8vw, 102px);
   font-weight: 950;
   font-style: italic;
   letter-spacing: 0.04em;
-  color: #fff;
-  -webkit-text-stroke: 3px #0f172a;
-  text-shadow: 0 7px 0 #d97706, 0 18px 40px rgba(0, 0, 0, 0.65);
+  color: #fde047;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 10px #0f172a;
+  text-shadow: 0 8px 0 #92400e, 0 18px 40px rgba(0, 0, 0, 0.65);
   animation: popIn 0.24s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
