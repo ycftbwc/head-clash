@@ -29,16 +29,17 @@ export const MATCH_DURATION = 90; // seconds
 export const KICKOFF_DURATION = 1.5;
 export const GOAL_CELEBRATION_DURATION = 1.75;
 
-// Player physics — classic beloved KT2 feel with slight walking speed increase
+// Player physics — calibrated directly from kt2_clip.mp4 (30 fps):
+// Jump hang time T = 0.84s, peak H = 194px (~0.64 * GOAL_HEIGHT), snappy burst + slight walk boost
 export const PLAYER_RADIUS = 54;
-export const PLAYER_GRAVITY = 2250;
-export const PLAYER_MAX_SPEED = 545; // slight walk speed increase over 490
-export const PLAYER_ACCEL_GROUND = 6900;
-export const PLAYER_ACCEL_AIR = 4000;
-export const PLAYER_FRICTION_GROUND = 5800;
-export const PLAYER_JUMP_SPEED = 895;
-export const PLAYER_COYOTE_TIME = 0.09;
-export const PLAYER_JUMP_BUFFER = 0.11;
+export const PLAYER_GRAVITY = 2200;
+export const PLAYER_MAX_SPEED = 555;
+export const PLAYER_ACCEL_GROUND = 7400;
+export const PLAYER_ACCEL_AIR = 4200;
+export const PLAYER_FRICTION_GROUND = 6100;
+export const PLAYER_JUMP_SPEED = 925;
+export const PLAYER_COYOTE_TIME = 0.095;
+export const PLAYER_JUMP_BUFFER = 0.115;
 export const PLAYER_SPAWN_OFFSET = 330;
 
 // Foot / boot hitbox geometry — matched 1:1 to visible boot position under the collar
@@ -47,25 +48,25 @@ export const FOOT_PIVOT_X = 10;
 export const FOOT_LENGTH = 32;
 export const FOOT_RADIUS = 26;
 
-// Kick tuning — crisp classic Low Kick (ground skim) vs High Kick (rainbow lob)
+// Kick tuning — calibrated from kt2_clip.mp4 (t=2.0..2.5s high lob, t=6.0..6.5s low driven shot)
 export const KICK_ACTIVE_DURATION = 0.18;
-export const KICK_COOLDOWN_DURATION = 0.11;
-export const LOW_KICK_SPEED = 1080;
-export const LOW_KICK_ANGLE = -0.14;
-export const HIGH_KICK_SPEED = 940;
-export const HIGH_KICK_ANGLE = -1.06;
-export const HEAD_BOUNCE_RESTITUTION = 0.94;
-export const HEAD_HIT_EXTRA_IMPULSE = 175;
+export const KICK_COOLDOWN_DURATION = 0.105;
+export const LOW_KICK_SPEED = 1110;
+export const LOW_KICK_ANGLE = -0.12; // ~6.9° ankle-height bullet skimming under early jumps
+export const HIGH_KICK_SPEED = 960;
+export const HIGH_KICK_ANGLE = -1.08; // ~61.9° signature KT2 rainbow lob reaching under scoreboard
+export const HEAD_BOUNCE_RESTITUTION = 0.95;
+export const HEAD_HIT_EXTRA_IMPULSE = 180;
 
-// Ball physics — classic KT2 proportions (~42% of head diameter, slightly floaty)
+// Ball physics — calibrated floaty-arcade bounce & hang time from kt2_clip.mp4
 export const BALL_RADIUS = 24;
-export const BALL_GRAVITY = 990;
-export const BALL_AIR_DRAG = 0.055;
-export const BALL_SPIN_DRAG = 0.42;
-export const BALL_MAGNUS = 0.00028; // mild predictable curve
-export const BALL_MAX_SPEED = 1320;
+export const BALL_GRAVITY = 960;
+export const BALL_AIR_DRAG = 0.05;
+export const BALL_SPIN_DRAG = 0.44;
+export const BALL_MAGNUS = 0.00024; // subtle predictable curve
+export const BALL_MAX_SPEED = 1360;
 export const BALL_MAX_SPIN = 14;
-export const BALL_RESTITUTION_GROUND = 0.84;
+export const BALL_RESTITUTION_GROUND = 0.85;
 export const BALL_RESTITUTION_WALL = 0.88;
 export const BALL_RESTITUTION_POST = 0.9;
 export const BALL_GROUND_FRICTION = 0.988;
