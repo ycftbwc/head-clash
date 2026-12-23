@@ -617,11 +617,11 @@ export class GameRenderer {
   }
 
   private drawPlayerShadow(ctx: CanvasRenderingContext2D, p: PlayerState): void {
-    const groundDist = Math.max(0, GROUND_Y - (p.y + p.radius + 16));
+    const groundDist = Math.max(0, GROUND_Y - (p.y + p.radius + 22));
     const scale = Math.max(0.32, 1 - groundDist / 420);
-    ctx.fillStyle = `rgba(8, 24, 14, ${0.44 * scale})`;
+    ctx.fillStyle = `rgba(8, 24, 14, ${0.46 * scale})`;
     ctx.beginPath();
-    ctx.ellipse(p.x, GROUND_Y + 8, p.radius * 0.94 * scale, 10 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, GROUND_Y + 3, p.radius * 0.9 * scale, 8.5 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -643,12 +643,11 @@ export class GameRenderer {
     const dir = p.facing;
     const scaleRatio = p.radius / 54;
 
-    // Video-verified KT2 visual kick behavior:
-    // Boot stays snugly attached directly beneath the collar AT ALL TIMES —
-    // kicks tilt/snap forward slightly from the collar pivot instead of detaching out in front!
+    // Solid neck-to-ankle bridge matching KT2 zero-gap layering:
+    // Boot centered cleanly beneath the neck/collar opening (zero air gap under back collar!)
     const swingAmount = p.kickType === 'none' ? 0 : Math.min(1, p.kickAngle / 1.45);
-    const bootVisualX = p.x + dir * (4 + swingAmount * 14) * scaleRatio;
-    const bootVisualY = p.y + (50 - swingAmount * 6) * scaleRatio;
+    const bootVisualX = p.x + dir * (2 + swingAmount * 14) * scaleRatio;
+    const bootVisualY = p.y + (56 - swingAmount * 6) * scaleRatio;
 
     // 1. Crisp golden/cyan impact smear right in front of the boot toe when kicking
     if (p.kickType !== 'none') {
@@ -660,12 +659,26 @@ export class GameRenderer {
       ctx.beginPath();
       const startA = dir === 1 ? 0.45 : Math.PI - 0.45;
       const endA = dir === 1 ? -0.85 : Math.PI + 0.85;
-      ctx.arc(p.x + dir * 10 * scaleRatio, p.y + 42 * scaleRatio, 46 * scaleRatio, startA, endA, dir === 1);
+      ctx.arc(p.x + dir * 10 * scaleRatio, p.y + 44 * scaleRatio, 46 * scaleRatio, startA, endA, dir === 1);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 2. Oversized chunky boot anchored firmly under the native collar
+    // 2. Solid jersey-colored collar/ankle fill BEHIND the seam so no empty background peeks under the collar!
+    ctx.save();
+    ctx.translate(p.x, p.y + 40 * scaleRatio);
+    ctx.fillStyle = jersey.primary;
+    ctx.beginPath();
+    ctx.ellipse(-dir * 4 * scaleRatio, 2 * scaleRatio, 30 * scaleRatio, 17 * scaleRatio, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const neckShade = ctx.createLinearGradient(0, -8 * scaleRatio, 0, 18 * scaleRatio);
+    neckShade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    neckShade.addColorStop(1, 'rgba(15, 23, 42, 0.58)');
+    ctx.fillStyle = neckShade;
+    ctx.fill();
+    ctx.restore();
+
+    // 3. Oversized chunky boot centered firmly underneath the collar
     ctx.save();
     ctx.translate(bootVisualX, bootVisualY);
     const bootRot = dir === 1 ? -swingAmount * 0.62 : swingAmount * 0.62;
