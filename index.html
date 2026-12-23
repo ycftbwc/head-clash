@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Head Clash</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-shell">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Live Scoreboard HUD (in-match) -->
+        <div id="hud" class="hud hidden">
+          <div class="hud-team hud-left">
+            <span class="hud-color-dot" id="hud-p1-dot"></span>
+            <span class="hud-name" id="hud-p1-name">RED</span>
+            <span class="hud-score" id="hud-p1-score">0</span>
+          </div>
+
+          <div class="hud-center">
+            <div class="hud-timer" id="hud-timer">90</div>
+            <div class="hud-badge hidden" id="hud-badge">GOLDEN GOAL</div>
+          </div>
+
+          <div class="hud-team hud-right">
+            <span class="hud-score" id="hud-p2-score">0</span>
+            <span class="hud-name" id="hud-p2-name">AI</span>
+            <span class="hud-color-dot" id="hud-p2-dot"></span>
+          </div>
+        </div>
+
+        <button id="btn-pause" class="hud-pause-btn hidden" title="Pause (Esc)">II</button>
+
+        <!-- Goal / Kickoff Banner -->
+        <div id="banner" class="banner hidden">
+          <div id="banner-title" class="banner-title">GOAL!</div>
+          <div id="banner-sub" class="banner-sub"></div>
+        </div>
+
+        <!-- Full-Screen Live Stadium Main UI (No dark modal card!) -->
+        <div id="menu-overlay" class="menu-hud">
+          <div class="menu-top">
+            <div class="arcade-logo">
+              <span class="logo-white">HEAD</span>
+              <span class="logo-gold">CLASH</span>
+            </div>
+            <div class="arcade-tagline">PURE SKILL 1v1 SOCCER</div>
+          </div>
+
+          <div class="menu-bottom-dock">
+            <div class="dock-row">
+              <button id="btn-play" class="btn-play-arcade">PLAY</button>
+
+              <div class="dock-group">
+                <div class="dock-label">MODE</div>
+                <div class="pill-group" id="mode-select">
+                  <button class="pill-btn active" data-mode="1p">1P vs AI</button>
+                  <button class="pill-btn" data-mode="2p">Local 2P</button>
+                </div>
+              </div>
+
+              <div class="dock-group" id="difficulty-section">
+                <div class="dock-label">AI LEVEL</div>
+                <div class="pill-group" id="difficulty-select">
+                  <button class="pill-btn" data-diff="easy">Easy</button>
+                  <button class="pill-btn active" data-diff="medium">Medium</button>
+                  <button class="pill-btn" data-diff="hard">Hard</button>
+                </div>
+              </div>
+
+              <div class="dock-group">
+                <div class="dock-label">GRAPHICS</div>
+                <div class="pill-group" id="graphics-select">
+                  <button class="pill-btn active" data-gfx="cartoon">Cartoon</button>
+                  <button class="pill-btn" data-gfx="realistic">Hyper Real</button>
+                </div>
+              </div>
+
+              <div class="dock-group">
+                <div class="dock-label">P1 / <span id="p2-label">AI</span></div>
+                <div class="swatches-inline">
+                  <div class="swatches" id="p1-swatches"></div>
+                  <div class="swatch-sep"></div>
+                  <div class="swatches" id="p2-swatches"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dock-keys">
+              <span><strong>1P (Arrows or WASD):</strong> <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> Move</span>
+              <span><kbd>↑</kbd> / <kbd>W</kbd> Jump</span>
+              <span><kbd>Space</kbd>/<kbd>Z</kbd>/<kbd>F</kbd> Low Kick</span>
+              <span><kbd>Shift</kbd>/<kbd>X</kbd>/<kbd>G</kbd> High Kick</span>
+              <span id="legend-p2"><strong>2P:</strong> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd> + <kbd>K</kbd>/<kbd>L</kbd></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="overlay hidden">
+          <div class="modal-card">
+            <h2 class="modal-title">PAUSED</h2>
+            <div class="dock-group" style="width: 100%; align-items: center;">
+              <div class="dock-label">GRAPHICS</div>
+              <div class="pill-group" id="pause-graphics-select" style="width: 100%;">
+                <button class="pill-btn active" data-gfx="cartoon" style="flex: 1;">Cartoon</button>
+                <button class="pill-btn" data-gfx="realistic" style="flex: 1;">Hyper Real</button>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-resume" class="btn-primary">RESUME</button>
+              <button id="btn-restart" class="btn-secondary">RESTART</button>
+              <button id="btn-menu-from-pause" class="btn-ghost">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Match End Overlay -->
+        <div id="end-overlay" class="overlay hidden">
+          <div class="modal-card">
+            <div class="winner-pill" id="winner-pill">FULL TIME</div>
+            <h2 class="modal-title" id="end-title">RED WINS!</h2>
+            <div class="end-scoreline">
+              <span id="end-p1-score">0</span>
+              <span class="end-dash">-</span>
+              <span id="end-p2-score">0</span>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-rematch" class="btn-primary">REMATCH</button>
+              <button id="btn-menu-from-end" class="btn-secondary">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
